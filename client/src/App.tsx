@@ -6,6 +6,8 @@ import { GameScreen } from "./components/GameScreen";
 import { EndingScreen } from "./components/EndingScreen";
 import type { Goal } from "./types/session";
 
+console.log('App.tsx: Module loaded');
+
 type AppState = "start" | "playing" | "ending";
 
 function getAppState(
@@ -18,6 +20,8 @@ function getAppState(
 }
 
 function App() {
+  console.log('App: Rendering');
+
   const {
     goal,
     ended,
@@ -30,9 +34,15 @@ function App() {
     resetSession,
   } = useSessionStore();
 
+  console.log('App: useSessionStore returned', { goal, ended });
+
   const { startSession, generateEndingImage } = useNavigation();
 
+  console.log('App: useNavigation returned');
+
   const appState = getAppState(goal, ended);
+
+  console.log('App: appState =', appState);
 
   // Generate ending image when session ends
   useEffect(() => {

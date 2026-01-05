@@ -9,7 +9,7 @@ import type {
   getMovesRemaining,
 } from "../types/session";
 
-const DEFAULT_MOVES_BUDGET = 30;
+const DEFAULT_MOVES_BUDGET = 8;
 
 type SessionActions = {
   // Setup
@@ -120,12 +120,12 @@ export const useSessionStore = create<SessionState & SessionActions>(
 
       // Recalculate collected objects from remaining steps
       const newCollectedObjects = truncatedSteps
-        .filter((s) => s.object)
-        .map((s) => s.object!);
+        .filter((s): s is typeof s & { object: string } => s.object !== null)
+        .map((s) => s.object);
 
-      // Reset style anchor if backtracking before crystallization
+      // Reset style anchor if backtracking before crystallization (move 3)
       const newStyleAnchor =
-        truncatedSteps.length < 5 ? null : state.styleAnchor;
+        truncatedSteps.length < 3 ? null : state.styleAnchor;
 
       set({
         steps: truncatedSteps,
@@ -176,7 +176,7 @@ export const selectMovesRemaining = (state: SessionState) =>
   state.movesBudget - state.steps.length;
 
 export const selectShouldCrystallize = (state: SessionState) =>
-  state.steps.length === 5 && state.styleAnchor === null;
+  state.steps.length === 3 && state.styleAnchor === null;
 
 export const selectTagHistogram = (state: SessionState) => {
   const histogram: Record<string, number> = {};

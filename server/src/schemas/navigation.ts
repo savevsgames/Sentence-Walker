@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 // Schema for a single navigation choice
+// Note: OpenAI structured outputs require .nullable() instead of .optional()
 export const NavigationChoiceSchema = z.object({
   phrase: z.string().min(1).max(60).describe("A short evocative phrase for this direction (2-6 words)"),
   tags: z.array(z.string()).max(4).describe("Mood/scene tags for this choice"),
-  object: z.string().optional().describe("A concrete object glimpsed in passing, if any"),
+  object: z.string().nullable().describe("A concrete object glimpsed in passing, or null if none"),
   progressHint: z.enum(["toward", "lateral", "away"]).describe("Whether this moves toward, laterally, or away from the goal"),
 });
 
@@ -18,8 +19,8 @@ export const NavigationResponseSchema = z.object({
   }).describe("The four directional choices"),
   whisper: z.string().min(1).max(120).describe("A one-line poetic reflection on the current moment"),
   newProgress: z.number().min(0).max(1).describe("The current progress toward the goal (0-1)"),
-  styleAnchor: z.string().optional().describe("If crystallizing style, a phrase describing the journey's aesthetic"),
-  endTrigger: z.enum(["WIN", "ALT_END"]).optional().describe("Trigger ending if conditions are met"),
+  styleAnchor: z.string().nullable().describe("If crystallizing style, a phrase describing the journey's aesthetic, otherwise null"),
+  endTrigger: z.enum(["WIN", "ALT_END"]).nullable().describe("Trigger ending if conditions are met, otherwise null"),
 });
 
 // Type inference from schemas

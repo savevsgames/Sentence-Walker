@@ -169,10 +169,43 @@ export function useNavigation() {
   const startSession = useCallback(
     async (selectedGoal: Goal) => {
       store.startSession(selectedGoal);
-      // Small delay to ensure state is updated
-      setTimeout(() => fetchChoices(), 50);
+
+      // Fetch choices directly with the new goal (don't rely on stale closure)
+      setLoading(true);
+      setError(null);
+
+      const state = useSessionStore.getState();
+      const movesRemaining = selectMovesRemaining(state);
+      const shouldCrystallize = selectShouldCrystallize(state);
+      const tagHistogram = selectTagHistogram(state);
+
+      const context: NavigationContext = {
+        goal: selectedGoal,
+        recentPhrases: [],
+        recentWhispers: [],
+        tagHistogram,
+        collectedObjects: [],
+        currentProgress: 0,
+        movesRemaining,
+        styleAnchor: null,
+        shouldCrystallizeStyle: shouldCrystallize,
+      };
+
+      try {
+        console.log('startSession: Fetching initial choices', context);
+        const response = await fetchNavigationChoices(context);
+        console.log('startSession: Got response', response);
+        setChoices(response.choices, response.whisper, response.newProgress);
+      } catch (error) {
+        console.error("Failed to fetch initial navigation choices:", error);
+        setError(
+          error instanceof Error
+            ? error.message
+            : "The compass hesitates... try again."
+        );
+      }
     },
-    [store, fetchChoices]
+    [store, setLoading, setError, setChoices]
   );
 
   return {

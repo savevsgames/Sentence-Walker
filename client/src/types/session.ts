@@ -8,7 +8,7 @@ export type Step = {
   tags: string[];
   progress: number;
   snapshotSeed: number;
-  object?: string;
+  object: string | null;
 };
 
 export type Goal = {
@@ -23,7 +23,7 @@ export type EndingType = "WIN" | "BUDGET_END" | "ALT_END";
 export type NavigationChoice = {
   phrase: string;
   tags: string[];
-  object?: string;
+  object: string | null;
   progressHint: "toward" | "lateral" | "away";
 };
 
@@ -38,8 +38,8 @@ export type NavigationResponse = {
   choices: NavigationChoices;
   whisper: string;
   newProgress: number;
-  styleAnchor?: string;
-  endTrigger?: "WIN" | "ALT_END";
+  styleAnchor: string | null;
+  endTrigger: "WIN" | "ALT_END" | null;
 };
 
 export type SessionState = {
